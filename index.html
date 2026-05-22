@@ -1,13 +1,1461 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
+<head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Working Boy state tax credit tracker for film finance planning." />
-    <title>Working Boy | State Tax Credits</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+    <title>Working Boy — LED Call Workspace</title>
+    <style>
+        :root {
+            --bg: #f7f5ef;
+            --panel: #ffffff;
+            --panel-soft: #fbfaf7;
+            --ink: #1f1d1a;
+            --muted: #6f6a61;
+            --faint: #9d978e;
+            --line: #e4dfd6;
+            --line-strong: #d2cabd;
+            --accent: #4f46e5;
+            --accent-soft: #eef2ff;
+            --amber: #b7791f;
+            --amber-soft: #fff7e6;
+            --green: #047857;
+            --green-soft: #ecfdf5;
+            --red: #b42318;
+            --red-soft: #fff1f0;
+            --shadow: 0 18px 40px rgba(38, 32, 22, 0.08);
+            --shadow-soft: 0 10px 24px rgba(38, 32, 22, 0.06);
+            --radius-xl: 22px;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: radial-gradient(circle at top left, #fffbeb 0, rgba(255,255,255,0) 340px), var(--bg);
+            color: var(--ink);
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+
+        button, input, textarea, select { font: inherit; }
+        button { cursor: pointer; }
+        a { color: inherit; }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            border-bottom: 1px solid rgba(228, 223, 214, 0.9);
+            background: rgba(247, 245, 239, 0.88);
+            backdrop-filter: blur(18px);
+        }
+        .topbar-inner {
+            max-width: 1500px;
+            margin: 0 auto;
+            min-height: 72px;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+        .brand-block { display: flex; align-items: center; gap: 14px; min-width: 0; }
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            background: var(--ink);
+            color: #fff;
+            font-family: "JetBrains Mono", monospace;
+            font-weight: 800;
+            font-size: 13px;
+            letter-spacing: -0.04em;
+        }
+        .eyebrow {
+            margin: 0 0 3px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--muted);
+            font-weight: 800;
+        }
+        h1 {
+            margin: 0;
+            font-size: clamp(18px, 2.2vw, 26px);
+            letter-spacing: -0.045em;
+            line-height: 1.05;
+        }
+        .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+        .btn {
+            appearance: none;
+            border: 1px solid var(--line-strong);
+            border-radius: 999px;
+            padding: 9px 13px;
+            background: #fff;
+            color: var(--ink);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+            white-space: nowrap;
+        }
+        .btn:hover { transform: translateY(-1px); border-color: var(--ink); }
+        .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .btn.ghost { background: transparent; }
+        .btn.danger:hover { color: var(--red); border-color: var(--red); background: var(--red-soft); }
+        .btn.small { padding: 6px 9px; font-size: 11px; }
+        .save-status {
+            min-width: 124px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-align: right;
+        }
+        .save-status.saved { color: var(--green); }
+        .save-status.error { color: var(--red); }
+
+        .shell {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 22px 24px 48px;
+        }
+        .layout {
+            display: grid;
+            grid-template-columns: 286px minmax(0, 1fr) 340px;
+            gap: 20px;
+            align-items: start;
+        }
+        .rail, .right-rail { position: sticky; top: 92px; }
+        .rail, .main-column, .right-rail { min-width: 0; }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+        }
+        .panel.pad { padding: 18px; }
+        .panel-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--line);
+        }
+        .panel-title h2, .panel-title h3 {
+            margin: 0;
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 900;
+        }
+        .hint { color: var(--muted); font-size: 12px; line-height: 1.45; }
+        .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 12px;
+        }
+        .search-box input {
+            width: 100%;
+            border: 1px solid var(--line);
+            background: var(--panel-soft);
+            border-radius: 14px;
+            padding: 11px 12px;
+            font-size: 13px;
+            outline: none;
+        }
+        .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); background: #fff; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .stat {
+            border: 1px solid var(--line);
+            background: var(--panel-soft);
+            border-radius: 14px;
+            padding: 10px 8px;
+            text-align: center;
+        }
+        .stat strong { display: block; font-size: 18px; line-height: 1; }
+        .stat span { display: block; margin-top: 5px; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 900; }
+
+        .question-nav { display: flex; flex-direction: column; gap: 8px; }
+        .nav-item {
+            width: 100%;
+            text-align: left;
+            border: 1px solid var(--line);
+            background: #fff;
+            border-radius: 15px;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: 28px 1fr;
+            gap: 10px;
+            align-items: start;
+            transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .nav-item:hover { transform: translateY(-1px); border-color: var(--line-strong); box-shadow: 0 8px 16px rgba(38,32,22,0.06); }
+        .nav-item.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.08); }
+        .nav-num {
+            width: 28px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: var(--panel-soft);
+            border: 1px solid var(--line);
+            font-family: "JetBrains Mono", monospace;
+            font-weight: 900;
+            font-size: 12px;
+        }
+        .nav-item.active .nav-num { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .nav-text strong { display: block; font-size: 12px; line-height: 1.2; }
+        .nav-text small { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .jump-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .jump-actions .btn { width: 100%; }
+
+        .hero {
+            padding: 24px;
+            border-radius: var(--radius-xl);
+            background: linear-gradient(135deg, #fff 0%, #fbfaf7 65%, #eef2ff 100%);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 18px;
+        }
+        .hero-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, 0.8fr); gap: 20px; align-items: center; }
+        .hero h2 { margin: 0; font-size: clamp(24px, 3vw, 38px); letter-spacing: -0.055em; line-height: 1.02; }
+        .hero p { margin: 10px 0 0; color: var(--muted); line-height: 1.55; font-size: 14px; max-width: 720px; }
+        .workflow-card {
+            background: rgba(255,255,255,0.72);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 14px;
+        }
+        .workflow-card ol { margin: 0; padding-left: 18px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+        .workflow-card strong { color: var(--ink); }
+
+        .question-list { display: flex; flex-direction: column; gap: 16px; }
+        .question-card {
+            scroll-margin-top: 92px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(320px, 37%);
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-soft);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .question-card.active { border-color: var(--accent); box-shadow: var(--shadow), 0 0 0 4px rgba(79, 70, 229, 0.08); }
+        .question-card.hidden-by-search { display: none; }
+        .question-content { padding: 22px; }
+        .note-side {
+            border-left: 1px solid var(--line);
+            background: var(--panel-soft);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 330px;
+        }
+        .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+        .step-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 999px;
+            background: var(--panel-soft);
+            border: 1px solid var(--line);
+            padding: 6px 10px;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .step-pill b { color: var(--ink); }
+        .question-content h3 { margin: 0; font-size: clamp(18px, 2vw, 24px); letter-spacing: -0.04em; line-height: 1.08; }
+        .folder-tag {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 900;
+        }
+        .main-question {
+            margin: 18px 0 0;
+            font-size: clamp(18px, 2.15vw, 26px);
+            line-height: 1.22;
+            letter-spacing: -0.035em;
+            font-weight: 850;
+        }
+        .purpose {
+            margin: 12px 0 0;
+            padding: 11px 12px;
+            border-radius: 14px;
+            background: var(--accent-soft);
+            color: #3730a3;
+            font-size: 13px;
+            line-height: 1.45;
+            font-weight: 700;
+        }
+        .support-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .detail-block {
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            padding: 13px;
+            background: #fff;
+        }
+        .detail-block h4 {
+            margin: 0 0 8px;
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+        .detail-block ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+        .detail-block li {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.45;
+            padding-left: 15px;
+            position: relative;
+        }
+        .detail-block li::before { content: ""; width: 5px; height: 5px; border-radius: 999px; position: absolute; left: 0; top: 0.55em; background: var(--accent); }
+        .detail-block.follow li::before { background: var(--amber); }
+
+        .note-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .note-head h4 { margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+        .status-select {
+            border: 1px solid var(--line-strong);
+            background: #fff;
+            border-radius: 999px;
+            padding: 6px 9px;
+            font-size: 11px;
+            font-weight: 800;
+            outline: none;
+        }
+        .status-select:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+        textarea {
+            width: 100%;
+            resize: vertical;
+            border: 1px solid var(--line);
+            background: #fff;
+            border-radius: 16px;
+            padding: 13px;
+            color: var(--ink);
+            outline: none;
+            line-height: 1.5;
+            font-size: 13px;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.75);
+        }
+        textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+        .question-note { flex: 1; min-height: 218px; font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+        .note-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 11px; }
+        .note-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+            padding: 4px 8px;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            border: 1px solid var(--line);
+            color: var(--muted);
+            background: #fff;
+            white-space: nowrap;
+        }
+        .status-open { background: #fff; color: var(--muted); border-color: var(--line); }
+        .status-asked { background: var(--amber-soft); color: var(--amber); border-color: #f3d59c; }
+        .status-answered { background: var(--green-soft); color: var(--green); border-color: #bbf7d0; }
+        .status-follow-up { background: var(--red-soft); color: var(--red); border-color: #ffd0cc; }
+
+        .general-notes textarea { min-height: 245px; font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+        .right-stack { display: flex; flex-direction: column; gap: 16px; }
+        .reference-list { display: flex; flex-direction: column; gap: 10px; }
+        .fact-row {
+            display: grid;
+            grid-template-columns: 84px 1fr;
+            gap: 10px;
+            padding: 10px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--panel-soft);
+        }
+        .fact-row b { font-size: 16px; letter-spacing: -0.03em; }
+        .fact-row strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em; }
+        .fact-row span { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+        .pipeline { margin: 0; padding-left: 20px; color: var(--muted); font-size: 12px; line-height: 1.8; }
+        .contact {
+            padding: 10px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--panel-soft);
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        .contact strong { display: block; font-size: 12px; }
+        .contact span { display: block; color: var(--muted); margin-top: 2px; }
+        .contact a { color: var(--accent); text-decoration: none; }
+        .contact a:hover { text-decoration: underline; }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 22px;
+            background: rgba(21, 18, 15, 0.56);
+            backdrop-filter: blur(12px);
+        }
+        .modal.open { display: flex; }
+        .modal-card { width: min(920px, 100%); max-height: min(760px, calc(100vh - 44px)); background: #fff; border-radius: 24px; border: 1px solid var(--line); box-shadow: 0 32px 80px rgba(0,0,0,0.22); display: flex; flex-direction: column; overflow: hidden; }
+        .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 20px; border-bottom: 1px solid var(--line); background: var(--panel-soft); }
+        .modal-head h3 { margin: 0; font-size: 18px; letter-spacing: -0.03em; }
+        .modal-body { padding: 18px 20px; overflow: auto; }
+        .modal-body textarea { min-height: 420px; font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .modal-actions { padding: 14px 20px; border-top: 1px solid var(--line); background: var(--panel-soft); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+        .empty-state { display: none; padding: 18px; border: 1px dashed var(--line-strong); border-radius: 18px; text-align: center; color: var(--muted); background: #fff; }
+        .empty-state.show { display: block; }
+
+        body.compact .support-grid { display: none; }
+        body.compact .purpose { margin-bottom: 0; }
+        body.compact .question-card { grid-template-columns: minmax(0, 1fr) minmax(340px, 39%); }
+        body.compact .note-side { min-height: 260px; }
+        body.compact .question-note { min-height: 180px; }
+
+
+
+        /* --- Responsive overlap fixes ---
+           These overrides keep the app readable on common laptop widths
+           where the 3-column layout squeezed the question cards too hard. */
+        .layout > *,
+        .hero-grid > *,
+        .question-card > *,
+        .support-grid > *,
+        .right-stack > *,
+        .nav-item > *,
+        .nav-text,
+        .note-head > *,
+        .card-top > *,
+        .fact-row > * {
+            min-width: 0;
+        }
+
+        .question-card,
+        .panel,
+        .hero,
+        .workflow-card,
+        .detail-block,
+        .note-side,
+        .fact-row,
+        .contact,
+        .nav-item {
+            overflow-wrap: anywhere;
+        }
+
+        .status-chip {
+            max-width: 100%;
+            white-space: normal;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .card-top {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: start;
+        }
+
+        .note-head {
+            flex-wrap: wrap;
+        }
+
+        .status-select {
+            max-width: 100%;
+        }
+
+        .question-card {
+            grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+        }
+
+        .main-question {
+            max-width: 100%;
+        }
+
+        .nav-text small {
+            white-space: normal;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        @media (max-width: 1440px) {
+            .layout {
+                grid-template-columns: 280px minmax(0, 1fr);
+            }
+            .right-rail {
+                grid-column: 1 / -1;
+                position: static;
+            }
+            .right-stack {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            }
+            .general-notes {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .question-card,
+            body.compact .question-card {
+                grid-template-columns: 1fr;
+            }
+            .note-side {
+                border-left: 0;
+                border-top: 1px solid var(--line);
+            }
+            .support-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .card-top {
+                grid-template-columns: 1fr;
+            }
+            .top-actions {
+                grid-template-columns: 1fr 1fr;
+            }
+            .btn {
+                white-space: normal;
+                line-height: 1.2;
+                min-height: 38px;
+            }
+            .right-stack {
+                grid-template-columns: 1fr;
+            }
+            .fact-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 1220px) {
+            .layout { grid-template-columns: 260px minmax(0, 1fr); }
+            .right-rail { grid-column: 1 / -1; position: static; }
+            .right-stack { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+            .general-notes { grid-column: 1 / -1; }
+        }
+        @media (max-width: 920px) {
+            .topbar-inner { align-items: flex-start; flex-direction: column; }
+            .top-actions { width: 100%; justify-content: flex-start; }
+            .shell { padding: 16px; }
+            .layout { grid-template-columns: 1fr; }
+            .rail { position: static; }
+            .question-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .question-card, body.compact .question-card { grid-template-columns: 1fr; }
+            .note-side { border-left: 0; border-top: 1px solid var(--line); }
+            .hero-grid, .support-grid, .right-stack { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 640px) {
+            .topbar-inner { padding: 12px 14px; }
+            .brand-mark { display: none; }
+            .btn { width: 100%; justify-content: center; }
+            .top-actions { display: grid; grid-template-columns: 1fr 1fr; }
+            .top-actions .btn.primary { grid-column: 1 / -1; }
+            .question-nav { grid-template-columns: 1fr; }
+            .card-top { flex-direction: column; }
+            .question-content, .note-side { padding: 16px; }
+        }
+        @media print {
+            body { background: #fff; }
+            .topbar, .rail, .right-rail, .hero, .note-actions, .modal { display: none !important; }
+            .shell { max-width: none; padding: 0; }
+            .layout { display: block; }
+            .question-card { break-inside: avoid; box-shadow: none; border-color: #bbb; margin-bottom: 16px; }
+            textarea { border-color: #bbb; min-height: 160px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand-block">
+                <div class="brand-mark">LED</div>
+                <div>
+                    <p class="eyebrow">Working Boy • Louisiana film tax credit</p>
+                    <h1>Call Workspace</h1>
+                </div>
+            </div>
+            <div class="top-actions">
+                <button class="btn ghost" id="compact-toggle" type="button">Compact view</button>
+                <button class="btn ghost" id="print-btn" type="button">Print</button>
+                <button class="btn primary" id="save-supabase-btn" type="button">Save to Supabase</button>
+                <button class="btn primary" id="export-btn" type="button">Export report</button>
+                <button class="btn danger" id="clear-btn" type="button">Clear notes</button>
+                <span class="save-status" id="save-status">Not saved</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="shell">
+        <div class="layout">
+            <aside class="rail panel pad" aria-label="Question navigation">
+                <div class="panel-title">
+                    <h2>Questions</h2>
+                    <span class="status-chip" id="progress-chip">0 / 8</span>
+                </div>
+                <div class="search-box">
+                    <input id="question-search" type="search" placeholder="Search questions..." autocomplete="off" />
+                </div>
+                <div class="stats-grid" aria-label="Call progress">
+                    <div class="stat"><strong id="stat-answered">0</strong><span>Done</span></div>
+                    <div class="stat"><strong id="stat-followup">0</strong><span>Follow</span></div>
+                    <div class="stat"><strong id="stat-notes">0</strong><span>Notes</span></div>
+                </div>
+                <div class="question-nav" id="question-nav"></div>
+                <div class="jump-actions">
+                    <button class="btn small" id="prev-question" type="button">← Previous</button>
+                    <button class="btn small" id="next-question" type="button">Next →</button>
+                </div>
+                <p class="hint" style="margin:14px 0 0;">All questions stay on the page. Use the list to jump, or scroll normally and take notes beside each item.</p>
+            </aside>
+
+            <section class="main-column">
+                <div class="hero">
+                    <div class="hero-grid">
+                        <div>
+                            <p class="eyebrow">Simple call flow</p>
+                            <h2>Question on the left. Notes on the right. No extra assistant panel.</h2>
+                            <p>Use this as a live call sheet: jump between questions, mark status, capture LED answers in the matching note box, and keep overall action items in the persistent general notes panel.</p>
+                        </div>
+                        <div class="workflow-card">
+                            <ol>
+                                <li><strong>Ask</strong> one question at a time.</li>
+                                <li><strong>Capture</strong> the answer in that question’s note box.</li>
+                                <li><strong>Mark</strong> answered or follow-up.</li>
+                                <li><strong>Export</strong> the compiled report.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="empty-state" id="empty-state">No questions match the current search.</div>
+                <div class="question-list" id="question-list"></div>
+            </section>
+
+            <aside class="right-rail">
+                <div class="right-stack">
+                    <section class="panel pad general-notes">
+                        <div class="panel-title">
+                            <h3>General notes</h3>
+                            <span class="status-chip">Persistent</span>
+                        </div>
+                        <textarea id="general-notes" placeholder="Overall call notes, budget variables, names, promised follow-ups, evidence packet items, and next steps..."></textarea>
+                        <p class="hint" style="margin:10px 0 0;">This box stays separate from the per-question notes and is included first in the export.</p>
+                    </section>
+
+                    <section class="panel pad">
+                        <div class="panel-title"><h3>Quick reference</h3></div>
+                        <div class="reference-list" id="quick-facts"></div>
+                    </section>
+
+                    <section class="panel pad">
+                        <div class="panel-title"><h3>Pipeline</h3></div>
+                        <ol class="pipeline" id="pipeline-list"></ol>
+                    </section>
+
+                    <section class="panel pad">
+                        <div class="panel-title"><h3>Contacts</h3></div>
+                        <div class="reference-list" id="contact-list"></div>
+                    </section>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <div class="modal" id="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-title">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3 id="export-title">Compiled consultation report</h3>
+                <button class="btn small" id="close-export" type="button">Close</button>
+            </div>
+            <div class="modal-body">
+                <textarea id="report-output" readonly></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn" id="copy-report" type="button">Copy report</button>
+                <button class="btn primary" id="download-report" type="button">Download .txt</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+        {
+                "key": "opening",
+                "step": 1,
+                "label": "Opening",
+                "title": "Set the frame",
+                "folder": "Preparation",
+                "question": "Working Boy is a Louisiana-focused film planned mainly for New Orleans. We need LED guidance on the maximum legally available Louisiana film tax incentive structure before locking financing, payroll, vendors, post, and the application.",
+                "purpose": "Orient LED before the technical questions begin.",
+                "confirm": [
+                        "This call is specifically about Working Boy, not a generic program overview.",
+                        "The team wants structure guidance before vendor contracts, payroll setup, and financing are locked.",
+                        "Identify who at LED can provide written confirmation after the call."
+                ],
+                "followUps": [
+                        "Who is the correct person at LED to confirm the structure in writing?",
+                        "Should we send an evidence packet directly after this call?"
+                ]
+        },
+        {
+                "key": "mainask",
+                "step": 2,
+                "label": "Max Incentives",
+                "title": "Ask for the best compliant structure",
+                "folder": "Preparation",
+                "question": "Given the Working Boy facts, what is the maximum legally available Louisiana film tax-credit structure LED would recommend?",
+                "purpose": "Ask LED to identify the best compliant path instead of making the team guess.",
+                "confirm": [
+                        "Whether LED agrees that the homegrown screenplay bonus is viable.",
+                        "Whether payroll, post/VFX, and buyback assumptions change the recommended structure.",
+                        "Any warning signs on timing, cap queues, discretionary scoring, or audit review."
+                ],
+                "followUps": [
+                        "What should we do before locking budget and financing?",
+                        "Are there red flags in the way we are thinking about homegrown, payroll, post, or buyback?"
+                ]
+        },
+        {
+                "key": "homegrown",
+                "step": 3,
+                "label": "Screenplay Uplift",
+                "title": "Homegrown screenplay uplift",
+                "folder": "Core Uplifts",
+                "question": "How does Working Boy qualify for the homegrown screenplay uplift, and what is the maximum benefit?",
+                "purpose": "Resolve the core Working Boy incentive issue.",
+                "confirm": [
+                        "Verify the +10% homegrown screenplay uplift rules.",
+                        "Confirm whether the uplift is limited to expenditures between $50,000 and $5,000,000.",
+                        "Confirm the maximum face-value screenplay uplift and the net state-buyback value."
+                ],
+                "followUps": [
+                        "Does the +10% uplift apply to this film?",
+                        "Is there a spend window or face-value cap?",
+                        "Does it stack with base credit, resident payroll, and post/VFX opportunities?"
+                ]
+        },
+        {
+                "key": "documentation",
+                "step": 4,
+                "label": "Required Docs",
+                "title": "Documentation and verification",
+                "folder": "Core Uplifts",
+                "question": "What exact documents does LED require for the homegrown screenplay uplift, and how are they verified?",
+                "purpose": "Turn the call into an actionable evidence checklist.",
+                "confirm": [
+                        "Writer residency proof: Louisiana driver license, voter registration, tax returns, or other acceptable proof.",
+                        "Authorship proof: WGA registration, U.S. Copyright registration, drafts, or other verification.",
+                        "Chain of title: option agreements, rights transfers, legal memos, and counsel certifications."
+                ],
+                "followUps": [
+                        "Which documents are mandatory versus merely helpful?",
+                        "What does LED verify directly, and what does counsel certify?",
+                        "Can LED provide a written checklist or template?"
+                ]
+        },
+        {
+                "key": "fallbacks",
+                "step": 5,
+                "label": "Fallbacks",
+                "title": "Imperfect documentation and credit changes",
+                "folder": "Compliance",
+                "question": "What if the documentation is imperfect or there are co-writer, rewrite, polish, or credit-change issues?",
+                "purpose": "Protect the project if the evidence packet is not perfectly clean.",
+                "confirm": [
+                        "How LED treats one Louisiana-resident writer and one non-resident writer.",
+                        "How non-resident polishes, rewrites, later drafts, or arbitration outcomes affect eligibility.",
+                        "What happens if authorship or chain-of-title changes before audit."
+                ],
+                "followUps": [
+                        "Will LED accept a legal opinion or affidavit package?",
+                        "Can LED pre-review the evidence packet before financing closes?",
+                        "How are rewrites, polishes, co-writers, or credit changes treated?"
+                ]
+        },
+        {
+                "key": "process",
+                "step": 6,
+                "label": "Process Timing",
+                "title": "Approval methodology and timing",
+                "folder": "Compliance",
+                "question": "Who decides, what is the approval methodology, and how long does it take?",
+                "purpose": "Get the real timeline, decision path, and bottlenecks.",
+                "confirm": [
+                        "Whether review is staff-level, committee-based, discretionary, or score-driven.",
+                        "Where CPA verification reports create delays.",
+                        "What most commonly reduces credit during audit or final review."
+                ],
+                "followUps": [
+                        "Can LED give preliminary written comfort?",
+                        "What should we submit first?",
+                        "What is the realistic timeline from application to final monetization?"
+                ]
+        },
+        {
+                "key": "buyback",
+                "step": 7,
+                "label": "Buyback",
+                "title": "State buyback and monetization",
+                "folder": "Monetization",
+                "question": "Is the buyback program still functioning, and what are the current rates and fees?",
+                "purpose": "Lock the finance-model assumptions and cash-flow timing.",
+                "confirm": [
+                        "Whether the LDR buyback is active and available for this project.",
+                        "The gross buyback rate, any transfer fee, and the net cash yield.",
+                        "How annual caps, queues, and fiscal-year timing affect cash receipt."
+                ],
+                "followUps": [
+                        "Is buyback preferable to a private transfer for this film?",
+                        "When should we model cash receipt after final certification?",
+                        "What is the most conservative timing assumption?"
+                ]
+        },
+        {
+                "key": "post",
+                "step": 8,
+                "label": "Post/VFX",
+                "title": "Post-production and VFX choices",
+                "folder": "Monetization",
+                "question": "What Louisiana post-production or VFX choices can safely increase qualified credit value?",
+                "purpose": "Decide what should be routed through Louisiana before vendors are locked.",
+                "confirm": [
+                        "Which editorial, sound, color, facility, and workstation costs qualify.",
+                        "Whether a VFX bonus requires a spend threshold or local QEC path.",
+                        "What proof LED or the auditor needs for vendor location, payroll, and workstation support."
+                ],
+                "followUps": [
+                        "Which post categories qualify if performed in Louisiana?",
+                        "Does QEC vendor routing matter?",
+                        "What proof is required for vendor, payroll, workstation, and location audit support?"
+                ]
+        }
+];
+        const quickFacts = [
+        {
+                "label": "Base credit",
+                "value": "25%",
+                "text": "Use as the starting point for qualified local spend."
+        },
+        {
+                "label": "Homegrown screenplay",
+                "value": "+10%",
+                "text": "Ask LED to confirm proof, cap, spend window, and stacking."
+        },
+        {
+                "label": "Resident payroll",
+                "value": "+15%",
+                "text": "Clarify direct W-2 resident payroll versus loan-out treatment."
+        },
+        {
+                "label": "State buyback",
+                "value": "88% net",
+                "text": "Confirm current availability, fees, timing, and cap queues."
+        }
+];
+        const contacts = [
+        {
+                "name": "Amanda Hafford",
+                "role": "Film & TV program / applications",
+                "email": "amanda.hafford@la.gov",
+                "phone": "225.342.5633"
+        },
+        {
+                "name": "Stephen Hamner",
+                "role": "Process, compliance, audit review",
+                "email": "stephen.hamner@la.gov",
+                "phone": "225.342.4838"
+        },
+        {
+                "name": "Chris Stelly",
+                "role": "Louisiana Entertainment / legislative affairs",
+                "email": "chris.stelly@la.gov",
+                "phone": "225.342.5555"
+        },
+        {
+                "name": "Carroll G. Morton",
+                "role": "Film New Orleans / local permits",
+                "email": "cgmorton@nola.gov",
+                "phone": "504.658.4355"
+        }
+];
+        const pipeline = [
+        "Production wrap and cost files",
+        "CPA verification report",
+        "LED final certification",
+        "LDR buyback or transfer"
+];
+
+        const STORE_NOTES = "wb_led_question_notes_v2";
+        const STORE_STATUSES = "wb_led_question_statuses_v2";
+        const STORE_GENERAL = "wb_led_general_notes_v2";
+        const STORE_COMPACT = "wb_led_compact_v2";
+        const SUPABASE_URL = 'https://sztfgpwmzbgbhvshowvq.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN6dGZncHdtemJnYmh2c2hvd3ZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyMjk0NTQsImV4cCI6MjA4NzgwNTQ1NH0.0nlZSDRCz9SKlBj1rFb7SZAxdhDz3k2yPHGFD-Kkco0';
+        const SUPABASE_INSERT_ENDPOINT = `${SUPABASE_URL}/rest/v1/deal_shares`;
+        const LEGACY_NOTES = "la_film_scenario_notes";
+        const LEGACY_STATUSES = "la_film_question_statuses";
+        const LEGACY_GENERAL = "la_film_general_notes";
+
+        let activeKey = questions[0].key;
+        let questionNotes = {};
+        let questionStatuses = {};
+        let observer;
+
+        const els = {
+            nav: document.getElementById("question-nav"),
+            list: document.getElementById("question-list"),
+            search: document.getElementById("question-search"),
+            empty: document.getElementById("empty-state"),
+            general: document.getElementById("general-notes"),
+            progressChip: document.getElementById("progress-chip"),
+            statAnswered: document.getElementById("stat-answered"),
+            statFollowup: document.getElementById("stat-followup"),
+            statNotes: document.getElementById("stat-notes"),
+            quickFacts: document.getElementById("quick-facts"),
+            contacts: document.getElementById("contact-list"),
+            pipeline: document.getElementById("pipeline-list"),
+            modal: document.getElementById("export-modal"),
+            report: document.getElementById("report-output"),
+            compactToggle: document.getElementById("compact-toggle"),
+            saveStatus: document.getElementById("save-status"),
+            saveSupabase: document.getElementById("save-supabase-btn")
+        };
+
+        function safeParse(raw, fallback) {
+            if (!raw) return fallback;
+            try { return JSON.parse(raw); } catch (error) { return fallback; }
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function statusSlug(status) {
+            return String(status || "Open").toLowerCase().replace(/\s+/g, "-");
+        }
+
+        function statusChip(status) {
+            const clean = status || "Open";
+            return `<span class="status-chip status-${statusSlug(clean)}">${escapeHtml(clean)}</span>`;
+        }
+
+        function loadState() {
+            const storedNotes = safeParse(localStorage.getItem(STORE_NOTES), null);
+            const legacyNotes = safeParse(localStorage.getItem(LEGACY_NOTES), {});
+            const storedStatuses = safeParse(localStorage.getItem(STORE_STATUSES), null);
+            const legacyStatuses = safeParse(localStorage.getItem(LEGACY_STATUSES), {});
+
+            questions.forEach((q) => {
+                questionNotes[q.key] = storedNotes?.[q.key] ?? legacyNotes?.[q.key] ?? "";
+                questionStatuses[q.key] = storedStatuses?.[q.key] ?? legacyStatuses?.[q.key] ?? "Open";
+            });
+
+            const storedGeneral = localStorage.getItem(STORE_GENERAL);
+            const legacyGeneral = localStorage.getItem(LEGACY_GENERAL);
+            els.general.value = storedGeneral ?? legacyGeneral ?? "";
+
+            if (localStorage.getItem(STORE_COMPACT) === "true") {
+                document.body.classList.add("compact");
+            }
+            updateCompactButton();
+        }
+
+        function saveNotes() {
+            localStorage.setItem(STORE_NOTES, JSON.stringify(questionNotes));
+        }
+
+        function saveStatuses() {
+            localStorage.setItem(STORE_STATUSES, JSON.stringify(questionStatuses));
+        }
+
+        function renderNav() {
+            els.nav.innerHTML = questions.map((q) => `
+                <button class="nav-item" type="button" data-nav-key="${q.key}" aria-label="Jump to question ${q.step}">
+                    <span class="nav-num">${q.step}</span>
+                    <span class="nav-text">
+                        <strong>${escapeHtml(q.label)}</strong>
+                        <small>${escapeHtml(q.question)}</small>
+                        <span style="display:block; margin-top:7px;">${statusChip(questionStatuses[q.key])}</span>
+                    </span>
+                </button>
+            `).join("");
+        }
+
+        function renderQuestions() {
+            els.list.innerHTML = questions.map((q) => `
+                <article class="question-card" id="question-${q.key}" data-question-key="${q.key}">
+                    <div class="question-content">
+                        <div class="card-top">
+                            <div>
+                                <span class="step-pill"><b>${q.step}</b> ${escapeHtml(q.label)}</span>
+                                <h3 style="margin-top:12px;">${escapeHtml(q.title)}</h3>
+                                <span class="folder-tag">${escapeHtml(q.folder)}</span>
+                            </div>
+                            <div id="card-chip-${q.key}">${statusChip(questionStatuses[q.key])}</div>
+                        </div>
+                        <p class="main-question">${escapeHtml(q.question)}</p>
+                        <p class="purpose">${escapeHtml(q.purpose)}</p>
+                        <div class="support-grid">
+                            <section class="detail-block">
+                                <h4>Confirm</h4>
+                                <ul>${q.confirm.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+                            </section>
+                            <section class="detail-block follow">
+                                <h4>Follow-ups</h4>
+                                <ul>${q.followUps.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+                            </section>
+                        </div>
+                    </div>
+                    <div class="note-side">
+                        <div class="note-head">
+                            <h4>Question notes</h4>
+                            <select class="status-select" data-status-key="${q.key}" aria-label="Question status">
+                                ${["Open", "Asked", "Answered", "Follow-up"].map((status) => `<option value="${status}" ${questionStatuses[q.key] === status ? "selected" : ""}>${status}</option>`).join("")}
+                            </select>
+                        </div>
+                        <textarea class="question-note" data-note-key="${q.key}" placeholder="Capture LED's exact answer, names, dates, proof requested, and follow-up items for this question...">${escapeHtml(questionNotes[q.key])}</textarea>
+                        <div class="note-meta">
+                            <span id="count-${q.key}">0 chars</span>
+                            <span>Autosaved locally</span>
+                        </div>
+                        <div class="note-actions">
+                            <button class="btn small" type="button" data-copy-question="${q.key}">Copy question</button>
+                            <button class="btn small" type="button" data-mark-answered="${q.key}">Mark answered</button>
+                            <button class="btn small" type="button" data-clear-note="${q.key}">Clear note</button>
+                        </div>
+                    </div>
+                </article>
+            `).join("");
+
+            questions.forEach((q) => updateCharCount(q.key));
+            attachObserver();
+        }
+
+        function renderReferences() {
+            els.quickFacts.innerHTML = quickFacts.map((fact) => `
+                <div class="fact-row">
+                    <b>${escapeHtml(fact.value)}</b>
+                    <div><strong>${escapeHtml(fact.label)}</strong><span>${escapeHtml(fact.text)}</span></div>
+                </div>
+            `).join("");
+
+            els.pipeline.innerHTML = pipeline.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+
+            els.contacts.innerHTML = contacts.map((contact) => `
+                <div class="contact">
+                    <strong>${escapeHtml(contact.name)}</strong>
+                    <span>${escapeHtml(contact.role)}</span>
+                    <span><a href="mailto:${escapeHtml(contact.email)}">${escapeHtml(contact.email)}</a></span>
+                    <span>${escapeHtml(contact.phone)}</span>
+                </div>
+            `).join("");
+        }
+
+        function updateStats() {
+            const total = questions.length;
+            const answered = questions.filter((q) => questionStatuses[q.key] === "Answered").length;
+            const followup = questions.filter((q) => questionStatuses[q.key] === "Follow-up").length;
+            const notes = questions.filter((q) => (questionNotes[q.key] || "").trim().length > 0).length;
+            els.statAnswered.textContent = answered;
+            els.statFollowup.textContent = followup;
+            els.statNotes.textContent = notes;
+            els.progressChip.textContent = `${answered} / ${total}`;
+        }
+
+        function setActiveQuestion(key, shouldScroll = false) {
+            if (!questions.some((q) => q.key === key)) return;
+            activeKey = key;
+            document.querySelectorAll(".nav-item").forEach((node) => node.classList.toggle("active", node.dataset.navKey === key));
+            document.querySelectorAll(".question-card").forEach((node) => node.classList.toggle("active", node.dataset.questionKey === key));
+            if (shouldScroll) {
+                const card = document.getElementById(`question-${key}`);
+                card?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+        }
+
+        function navigateActive(direction) {
+            const visible = questions.filter((q) => !document.getElementById(`question-${q.key}`)?.classList.contains("hidden-by-search"));
+            const list = visible.length ? visible : questions;
+            const currentIndex = list.findIndex((q) => q.key === activeKey);
+            const fallbackIndex = Math.max(0, questions.findIndex((q) => q.key === activeKey));
+            const start = currentIndex >= 0 ? currentIndex : Math.min(fallbackIndex, list.length - 1);
+            const nextIndex = Math.max(0, Math.min(list.length - 1, start + direction));
+            setActiveQuestion(list[nextIndex].key, true);
+        }
+
+        function updateStatus(key, status) {
+            questionStatuses[key] = status;
+            saveStatuses();
+            renderNav();
+            const chip = document.getElementById(`card-chip-${key}`);
+            if (chip) chip.innerHTML = statusChip(status);
+            const select = document.querySelector(`[data-status-key="${key}"]`);
+            if (select) select.value = status;
+            updateStats();
+            setActiveQuestion(activeKey, false);
+        }
+
+        function updateCharCount(key) {
+            const counter = document.getElementById(`count-${key}`);
+            if (!counter) return;
+            const length = (questionNotes[key] || "").length;
+            counter.textContent = `${length.toLocaleString()} char${length === 1 ? "" : "s"}`;
+        }
+
+        function filterQuestions() {
+            const term = els.search.value.trim().toLowerCase();
+            let visibleCount = 0;
+
+            questions.forEach((q) => {
+                const haystack = [q.label, q.title, q.folder, q.question, q.purpose, ...q.confirm, ...q.followUps].join(" ").toLowerCase();
+                const match = !term || haystack.includes(term);
+                const card = document.getElementById(`question-${q.key}`);
+                const nav = document.querySelector(`[data-nav-key="${q.key}"]`);
+                card?.classList.toggle("hidden-by-search", !match);
+                if (nav) nav.style.display = match ? "grid" : "none";
+                if (match) visibleCount += 1;
+            });
+
+            els.empty.classList.toggle("show", visibleCount === 0);
+            if (visibleCount > 0) {
+                const firstVisible = questions.find((q) => !document.getElementById(`question-${q.key}`)?.classList.contains("hidden-by-search"));
+                if (firstVisible && document.getElementById(`question-${activeKey}`)?.classList.contains("hidden-by-search")) {
+                    setActiveQuestion(firstVisible.key, false);
+                }
+            }
+        }
+
+        function buildReport() {
+            const lines = [];
+            lines.push("WORKING BOY — LOUISIANA FILM TAX CREDIT CALL REPORT");
+            lines.push(`Exported: ${new Date().toLocaleString()}`);
+            lines.push("");
+            lines.push("GENERAL NOTES");
+            lines.push("-------------");
+            lines.push((els.general.value || "No general notes recorded.").trim());
+            lines.push("");
+            lines.push("QUESTIONS AND LED RESPONSE NOTES");
+            lines.push("--------------------------------");
+            questions.forEach((q) => {
+                lines.push("");
+                lines.push(`${q.step}. [${(questionStatuses[q.key] || "Open").toUpperCase()}] ${q.label} — ${q.title}`);
+                lines.push(`Question: ${q.question}`);
+                lines.push(`Purpose: ${q.purpose}`);
+                lines.push("Notes:");
+                lines.push((questionNotes[q.key] || "No notes recorded for this question.").trim());
+            });
+            return lines.join("\\n");
+        }
+
+        async function copyText(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (error) {
+                const temp = document.createElement("textarea");
+                temp.value = text;
+                temp.style.position = "fixed";
+                temp.style.left = "-9999px";
+                document.body.appendChild(temp);
+                temp.select();
+                const ok = document.execCommand("copy");
+                document.body.removeChild(temp);
+                return ok;
+            }
+        }
+
+        function setSaveStatus(message, state = "") {
+            if (!els.saveStatus) return;
+            els.saveStatus.textContent = message;
+            els.saveStatus.classList.toggle("saved", state === "saved");
+            els.saveStatus.classList.toggle("error", state === "error");
+        }
+
+        function buildSupabasePayload(trigger = "manual") {
+            const answered = questions.filter((q) => questionStatuses[q.key] === "Answered").length;
+            const followup = questions.filter((q) => questionStatuses[q.key] === "Follow-up").length;
+            const notesCount = questions.filter((q) => (questionNotes[q.key] || "").trim().length > 0).length;
+            return {
+                project: "Working Boy",
+                source: "workingboy-film/tax_credits",
+                type: "working_boy_led_call_workspace_submission",
+                trigger,
+                exportedAt: new Date().toISOString(),
+                page: window.location.href,
+                userAgent: navigator.userAgent,
+                summary: {
+                    totalQuestions: questions.length,
+                    answered,
+                    followup,
+                    notesCount
+                },
+                generalNotes: els.general.value || "",
+                statuses: { ...questionStatuses },
+                notes: { ...questionNotes },
+                report: buildReport()
+            };
+        }
+
+        async function saveToSupabase(trigger = "manual") {
+            if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+                setSaveStatus("Supabase missing", "error");
+                return false;
+            }
+            setSaveStatus("Saving…");
+            if (els.saveSupabase) els.saveSupabase.disabled = true;
+            try {
+                const response = await fetch(SUPABASE_INSERT_ENDPOINT, {
+                    method: "POST",
+                    headers: {
+                        "apikey": SUPABASE_ANON_KEY,
+                        "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+                        "Content-Type": "application/json",
+                        "Prefer": "return=minimal"
+                    },
+                    body: JSON.stringify({
+                        project_title: "Working Boy",
+                        deal_data: buildSupabasePayload(trigger),
+                        is_active: false
+                    })
+                });
+                if (!response.ok) {
+                    const message = await response.text();
+                    throw new Error(message || `Supabase save failed: ${response.status}`);
+                }
+                localStorage.setItem("wb_led_last_supabase_save_v1", new Date().toISOString());
+                setSaveStatus("Saved", "saved");
+                return true;
+            } catch (error) {
+                console.error("Working Boy Supabase save failed", error);
+                setSaveStatus("Save failed", "error");
+                return false;
+            } finally {
+                if (els.saveSupabase) els.saveSupabase.disabled = false;
+            }
+        }
+
+        function markUnsaved() {
+            setSaveStatus("Unsaved changes");
+        }
+
+        async function openExportModal() {
+            els.report.value = buildReport();
+            await saveToSupabase("export_report");
+            els.modal.classList.add("open");
+            els.report.focus();
+            els.report.select();
+        }
+
+        function closeExportModal() {
+            els.modal.classList.remove("open");
+        }
+
+        function downloadReport() {
+            const blob = new Blob([els.report.value || buildReport()], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "working-boy-led-call-report.txt";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function updateCompactButton() {
+            els.compactToggle.textContent = document.body.classList.contains("compact") ? "Detailed view" : "Compact view";
+        }
+
+        function attachObserver() {
+            if (observer) observer.disconnect();
+            observer = new IntersectionObserver((entries) => {
+                const visible = entries
+                    .filter((entry) => entry.isIntersecting)
+                    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+                if (visible?.target?.dataset?.questionKey) {
+                    setActiveQuestion(visible.target.dataset.questionKey, false);
+                }
+            }, { root: null, rootMargin: "-24% 0px -58% 0px", threshold: [0.16, 0.28, 0.42] });
+            document.querySelectorAll(".question-card").forEach((card) => observer.observe(card));
+        }
+
+        function clearAllNotes() {
+            const ok = confirm("Clear all question notes, statuses, and general notes for this workspace?");
+            if (!ok) return;
+            localStorage.removeItem(STORE_NOTES);
+            localStorage.removeItem(STORE_STATUSES);
+            localStorage.removeItem(STORE_GENERAL);
+            localStorage.removeItem(LEGACY_NOTES);
+            localStorage.removeItem(LEGACY_STATUSES);
+            localStorage.removeItem(LEGACY_GENERAL);
+            questions.forEach((q) => {
+                questionNotes[q.key] = "";
+                questionStatuses[q.key] = "Open";
+            });
+            els.general.value = "";
+            renderNav();
+            renderQuestions();
+            updateStats();
+            setActiveQuestion(questions[0].key, true);
+        }
+
+        function bindEvents() {
+            document.addEventListener("click", async (event) => {
+                const navButton = event.target.closest("[data-nav-key]");
+                if (navButton) {
+                    setActiveQuestion(navButton.dataset.navKey, true);
+                    return;
+                }
+
+                const copyButton = event.target.closest("[data-copy-question]");
+                if (copyButton) {
+                    const q = questions.find((item) => item.key === copyButton.dataset.copyQuestion);
+                    if (q) {
+                        const success = await copyText(q.question);
+                        copyButton.textContent = success ? "Copied" : "Copy failed";
+                        setTimeout(() => copyButton.textContent = "Copy question", 1200);
+                    }
+                    return;
+                }
+
+                const answeredButton = event.target.closest("[data-mark-answered]");
+                if (answeredButton) {
+                    updateStatus(answeredButton.dataset.markAnswered, "Answered");
+                    return;
+                }
+
+                const clearNoteButton = event.target.closest("[data-clear-note]");
+                if (clearNoteButton) {
+                    const key = clearNoteButton.dataset.clearNote;
+                    questionNotes[key] = "";
+                    saveNotes();
+                    const textarea = document.querySelector(`[data-note-key="${key}"]`);
+                    if (textarea) textarea.value = "";
+                    updateCharCount(key);
+                    updateStats();
+                }
+            });
+
+            document.addEventListener("focusin", (event) => {
+                const note = event.target.closest("[data-note-key]");
+                if (note) setActiveQuestion(note.dataset.noteKey, false);
+            });
+
+            document.addEventListener("input", (event) => {
+                const note = event.target.closest("[data-note-key]");
+                if (note) {
+                    questionNotes[note.dataset.noteKey] = note.value;
+                    saveNotes();
+                    markUnsaved();
+                    updateCharCount(note.dataset.noteKey);
+                    updateStats();
+                }
+            });
+
+            document.addEventListener("change", (event) => {
+                const select = event.target.closest("[data-status-key]");
+                if (select) {
+                    updateStatus(select.dataset.statusKey, select.value);
+                    markUnsaved();
+                }
+            });
+
+            els.search.addEventListener("input", filterQuestions);
+            els.general.addEventListener("input", () => {
+                localStorage.setItem(STORE_GENERAL, els.general.value);
+                markUnsaved();
+            });
+            document.getElementById("prev-question").addEventListener("click", () => navigateActive(-1));
+            document.getElementById("next-question").addEventListener("click", () => navigateActive(1));
+            document.getElementById("save-supabase-btn").addEventListener("click", () => saveToSupabase("manual_save"));
+            document.getElementById("export-btn").addEventListener("click", openExportModal);
+            document.getElementById("close-export").addEventListener("click", closeExportModal);
+            document.getElementById("copy-report").addEventListener("click", async () => {
+                const button = document.getElementById("copy-report");
+                const success = await copyText(els.report.value || buildReport());
+                button.textContent = success ? "Copied" : "Copy failed";
+                setTimeout(() => button.textContent = "Copy report", 1200);
+            });
+            document.getElementById("download-report").addEventListener("click", downloadReport);
+            document.getElementById("clear-btn").addEventListener("click", clearAllNotes);
+            document.getElementById("print-btn").addEventListener("click", () => window.print());
+            els.compactToggle.addEventListener("click", () => {
+                document.body.classList.toggle("compact");
+                localStorage.setItem(STORE_COMPACT, document.body.classList.contains("compact") ? "true" : "false");
+                updateCompactButton();
+            });
+            els.modal.addEventListener("click", (event) => {
+                if (event.target === els.modal) closeExportModal();
+            });
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape" && els.modal.classList.contains("open")) closeExportModal();
+                if (event.altKey && event.key === "ArrowDown") navigateActive(1);
+                if (event.altKey && event.key === "ArrowUp") navigateActive(-1);
+            });
+        }
+
+        function init() {
+            loadState();
+            renderReferences();
+            renderNav();
+            renderQuestions();
+            updateStats();
+            bindEvents();
+            setActiveQuestion(activeKey, false);
+        }
+
+        init();
+    </script>
+</body>
 </html>
